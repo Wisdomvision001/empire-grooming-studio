@@ -1,0 +1,21 @@
+// High-quality Unsplash images for Empire Barber Studio
+export const IMAGES = {
+  hero: "https://images.unsplash.com/photo-1585747860019-024de4c8028e?w=1920&q=85&auto=format&fit=crop",
+  about: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=1200&q=85&auto=format&fit=crop",
+  haircut: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=800&q=85&auto=format&fit=crop",
+  beard: "https://images.unsplash.com/photo-1519019121990-5f411629abc7?w=800&q=85&auto=format&fit=crop",
+  shave: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=85&auto=format&fit=crop",
+  styling: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=800&q=85&auto=format&fit=crop",
+  nails: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=85&auto=format&fit=crop",
+  packages: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=85&auto=format&fit=crop",
+  gallery1: "https://images.unsplash.com/photo-1585747860019-024de4c8028e?w=600&q=80&auto=format&fit=crop",
+  gallery2: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80&auto=format&fit=crop",
+  gallery3: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=600&q=80&auto=format&fit=crop",
+  gallery4: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=600&q=80&auto=format&fit=crop",
+  gallery5: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=600&q=80&auto=format&fit=crop",
+  gallery6: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=80&auto=format&fit=crop",
+  barber1: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80&auto=format&fit=crop",
+  barber2: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80&auto=format&fit=crop",
+  barber3: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80&auto=format&fit=crop",
+  interior: "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?w=1200&q=85&auto=format&fit=crop",
+} as const;
