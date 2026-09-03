@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { label: "Contact", href: "#contact" },
 ];
 
-const BOOKSY_URL = "https://booksy.com/en-us/1505688_empire-nail-studio_nail-salon_30923_yonkers";
+const BOOK_URL = "/book";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -80,9 +80,7 @@ export default function Header() {
 
           {/* Desktop CTA */}
           <a
-            href={BOOKSY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={BOOK_URL}
             className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[13px] font-medium tracking-[0.1em] uppercase hover:bg-gold/20 hover:border-gold/50 transition-all duration-300"
           >
             Book Appointment
@@ -124,9 +122,7 @@ export default function Header() {
                 </motion.a>
               ))}
               <motion.a
-                href={BOOKSY_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={BOOK_URL}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}

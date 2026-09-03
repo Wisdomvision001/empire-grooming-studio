@@ -2,7 +2,6 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { Infer, v } from "convex/values";
 
-// default user roles. can add / remove based on the project as needed
 export const ROLES = {
   ADMIN: "admin",
   USER: "user",
@@ -18,30 +17,76 @@ export type Role = Infer<typeof roleValidator>;
 
 const schema = defineSchema(
   {
-    // default auth tables using convex auth.
-    ...authTables, // do not remove or modify
+    ...authTables,
 
-    // the users table is the default users table that is brought in by the authTables
     users: defineTable({
-      name: v.optional(v.string()), // name of the user. do not remove
-      image: v.optional(v.string()), // image of the user. do not remove
-      email: v.optional(v.string()), // email of the user. do not remove
-      emailVerificationTime: v.optional(v.number()), // email verification time. do not remove
-      isAnonymous: v.optional(v.boolean()), // is the user anonymous. do not remove
+      name: v.optional(v.string()),
+      image: v.optional(v.string()),
+      email: v.optional(v.string()),
+      emailVerificationTime: v.optional(v.number()),
+      isAnonymous: v.optional(v.boolean()),
+      role: v.optional(roleValidator),
+    }).index("email", ["email"]),
 
-      role: v.optional(roleValidator), // role of the user. do not remove
-    }).index("email", ["email"]), // index for the email. do not remove or modify
+    // ── Grooming Services ──
+    services: defineTable({
+      name: v.string(),
+      description: v.string(),
+      price: v.number(), // in cents
+      durationMinutes: v.number(),
+      active: v.boolean(),
+      sortOrder: v.number(),
+    }).index("by_active", ["active"]),
 
-    // add other tables here
+    // ── Barbers ──
+    barbers: defineTable({
+      name: v.string(),
+      specialty: v.string(),
+      avatarUrl: v.optional(v.string()),
+      active: v.boolean(),
+      sortOrder: v.number(),
+    }).index("by_active", ["active"]),
 
-    // tableName: defineTable({
-    //   ...
-    //   // table fields
-    // }).index("by_field", ["field"])
+    // ── Barber Weekly Availability ──
+    // Each doc represents one barber's recurring weekly schedule.
+    // `slots` is an array of { day: 0-6 (Sun-Sat), start: "09:00", end: "18:00" }
+    barberAvailability: defineTable({
+      barberId: v.id("barbers"),
+      slots: v.array(
+        v.object({
+          day: v.number(), // 0=Sun, 6=Sat
+          start: v.string(), // "HH:MM"
+          end: v.string(),   // "HH:MM"
+        }),
+      ),
+    }).index("by_barber", ["barberId"]),
+
+    // ── Appointments / Bookings ──
+    bookings: defineTable({
+      reference: v.string(), // human-readable ref like "EB-20260903-A1B2"
+      serviceId: v.id("services"),
+      barberId: v.union(v.id("barbers"), v.literal("any")),
+      date: v.string(),      // "YYYY-MM-DD"
+      startTime: v.string(),  // "HH:MM"
+      endTime: v.string(),    // "HH:MM"
+      customerName: v.string(),
+      customerPhone: v.string(),
+      customerEmail: v.string(),
+      notes: v.optional(v.string()),
+      status: v.union(
+        v.literal("confirmed"),
+        v.literal("completed"),
+        v.literal("cancelled"),
+      ),
+      createdAt: v.number(),
+    })
+      .index("by_date", ["date"])
+      .index("by_barber_date", ["barberId", "date"])
+      .index("by_reference", ["reference"])
+      .index("by_status", ["status"])
+      .index("by_customer_email", ["customerEmail"]),
   },
-  {
-    schemaValidation: false,
-  },
+  { schemaValidation: false },
 );
 
 export default schema;

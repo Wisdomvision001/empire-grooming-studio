@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ChevronDown, Instagram, MapPin } from "lucide-react";
 import { IMAGES } from "@/lib/images";
 
-const BOOKSY_URL = "https://booksy.com/en-us/1505688_empire-nail-studio_nail-salon_30923_yonkers";
+const BOOK_URL = "/book";
 
 export default function Hero() {
   const handleScroll = (href: string) => {
@@ -112,9 +112,7 @@ export default function Hero() {
           className="flex flex-col sm:flex-row items-center gap-4 mt-10"
         >
           <a
-            href={BOOKSY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={BOOK_URL}
             className="group px-8 py-3.5 bg-gold text-[#080909] text-[13px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300 flex items-center gap-3"
           >
             Book Your Chair

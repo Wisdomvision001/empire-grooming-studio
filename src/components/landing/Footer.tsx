@@ -1,6 +1,6 @@
 import { Crown, Instagram, MapPin, Phone } from "lucide-react";
 
-const BOOKSY_URL = "https://booksy.com/en-us/1505688_empire-nail-studio_nail-salon_30923_yonkers";
+const BOOK_URL = "/book";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { label: "Gallery", href: "#gallery" },
   { label: "Reviews", href: "#reviews" },
   { label: "Contact", href: "#contact" },
+  { label: "My Booking", href: "/my-booking" },
 ];
 
 export default function Footer() {
@@ -34,9 +35,7 @@ export default function Footer() {
               Premium men's grooming in the heart of Yonkers, New York. Where precision meets luxury.
             </p>
             <a
-              href={BOOKSY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={BOOK_URL}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-gold/20 transition-all duration-300"
             >
               Book Now
@@ -53,7 +52,12 @@ export default function Footer() {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                    onClick={(e) => {
+                      if (link.href.startsWith("#")) {
+                        e.preventDefault();
+                        handleNavClick(link.href);
+                      }
+                    }}
                     className="text-sm text-warm-gray/50 hover:text-gold transition-colors duration-300"
                   >
                     {link.label}

@@ -12,13 +12,19 @@ import "./index.css";
 const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
+const BookPage = lazy(() => import("./pages/Book.tsx"));
+const MyBookingPage = lazy(() => import("./pages/MyBooking.tsx"));
+const AdminPage = lazy(() => import("./pages/Admin.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-pulse text-muted-foreground">Loading...</div>
+    <div className="min-h-screen flex items-center justify-center bg-[#080909]">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-5 h-5 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+        <span className="text-xs text-warm-gray/30 tracking-wider">Loading...</span>
+      </div>
     </div>
   );
 }
@@ -81,8 +87,6 @@ class RootErrorBoundary extends React.Component<
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
 
-
-
 function RouteSyncer() {
   const location = useLocation();
   useEffect(() => {
@@ -106,7 +110,6 @@ function RouteSyncer() {
   return null;
 }
 
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RootErrorBoundary>
@@ -119,9 +122,12 @@ createRoot(document.getElementById("root")!).render(
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/book" element={<BookPage />} />
+              <Route path="/my-booking" element={<MyBookingPage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route
                 path="/auth"
-                element={<AuthPage redirectAfterAuth="/dashboard" />}
+                element={<AuthPage redirectAfterAuth="/admin" />}
               />
               <Route
                 path="/dashboard"

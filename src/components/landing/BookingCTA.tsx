@@ -1,7 +1,7 @@
 import { SectionReveal } from "./SectionReveal";
 import { IMAGES } from "@/lib/images";
 
-const BOOKSY_URL = "https://booksy.com/en-us/1505688_empire-nail-studio_nail-salon_30923_yonkers";
+const BOOK_URL = "/book";
 
 export default function BookingCTA() {
   return (
@@ -38,9 +38,7 @@ export default function BookingCTA() {
 
         <SectionReveal delay={0.3}>
           <a
-            href={BOOKSY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={BOOK_URL}
             className="group inline-flex items-center gap-3 px-10 py-4 bg-gold text-[#080909] text-[14px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300"
           >
             Book Appointment
