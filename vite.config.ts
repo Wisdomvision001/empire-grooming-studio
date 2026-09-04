@@ -2,11 +2,37 @@ import { vlyPlugin } from "@vly-ai/integrations";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// SPA fallback plugin: serves index.html for any client-side route
+function spaFallback(): Plugin {
+  return {
+    name: "spa-fallback",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? "/";
+        // Only intercept non-file URLs (no dot in the last segment, not a Vite internal)
+        const lastSegment = url.split("?")[0];
+        if (
+          !lastSegment.includes(".") &&
+          !lastSegment.startsWith("/@") &&
+          !lastSegment.startsWith("/@id") &&
+          !lastSegment.startsWith("/@fs") &&
+          !lastSegment.startsWith("/__")
+        ) {
+          // Rewrite to / so Vite serves index.html for SPA routing
+          req.url = "/";
+        }
+        next();
+      });
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), vlyPlugin(), tailwindcss()],
+  appType: "spa",
+  plugins: [react(), spaFallback(), vlyPlugin(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
