@@ -70,6 +70,14 @@ export default function Footer() {
                   )}
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/staff-login"
+                  className="text-sm text-warm-gray/30 hover:text-gold/60 transition-colors duration-300 text-[11px]"
+                >
+                  Staff Portal
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -28,6 +28,21 @@ const schema = defineSchema(
       role: v.optional(roleValidator),
     }).index("email", ["email"]),
 
+    // ── Staff Accounts (Admin + Barbers) ──
+    staff: defineTable({
+      name: v.string(),
+      email: v.string(),
+      phone: v.optional(v.string()),
+      role: v.union(v.literal("admin"), v.literal("barber")),
+      passwordHash: v.string(),
+      barberId: v.optional(v.id("barbers")),
+      active: v.boolean(),
+      createdAt: v.number(),
+    })
+      .index("by_email", ["email"])
+      .index("by_role", ["role"])
+      .index("by_active", ["active"]),
+
     // ── Grooming Services ──
     services: defineTable({
       name: v.string(),
@@ -48,8 +63,6 @@ const schema = defineSchema(
     }).index("by_active", ["active"]),
 
     // ── Barber Weekly Availability ──
-    // Each doc represents one barber's recurring weekly schedule.
-    // `slots` is an array of { day: 0-6 (Sun-Sat), start: "09:00", end: "18:00" }
     barberAvailability: defineTable({
       barberId: v.id("barbers"),
       slots: v.array(
@@ -63,12 +76,13 @@ const schema = defineSchema(
 
     // ── Appointments / Bookings ──
     bookings: defineTable({
-      reference: v.string(), // human-readable ref like "EB-20260903-A1B2"
+      reference: v.string(),
       serviceId: v.id("services"),
       barberId: v.union(v.id("barbers"), v.literal("any")),
-      date: v.string(),      // "YYYY-MM-DD"
-      startTime: v.string(),  // "HH:MM"
-      endTime: v.string(),    // "HH:MM"
+      assignedBarberId: v.optional(v.id("barbers")),
+      date: v.string(),
+      startTime: v.string(),
+      endTime: v.string(),
       customerName: v.string(),
       customerPhone: v.string(),
       customerEmail: v.string(),
@@ -84,7 +98,8 @@ const schema = defineSchema(
       .index("by_barber_date", ["barberId", "date"])
       .index("by_reference", ["reference"])
       .index("by_status", ["status"])
-      .index("by_customer_email", ["customerEmail"]),
+      .index("by_customer_email", ["customerEmail"])
+      .index("by_assigned_barber", ["assignedBarberId", "date"]),
   },
   { schemaValidation: false },
 );

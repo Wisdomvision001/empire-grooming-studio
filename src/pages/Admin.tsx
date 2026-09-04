@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useAuth } from "@/hooks/use-auth";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
+import { useStaffAuth } from "@/hooks/use-staff-auth";
 import {
   Crown, Calendar, Clock, User, Scissors, Check, X, Loader2,
-  Plus, Trash2, Save,
+  Plus, Trash2, Save, Users, Settings, LogOut,
 } from "lucide-react";
 
 function formatTime(time: string) {
@@ -20,19 +20,20 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", weekday: "short" });
 }
 
-type Tab = "today" | "upcoming" | "services" | "barbers";
+type Tab = "today" | "upcoming" | "all" | "services" | "barbers" | "staff";
 
 export default function AdminPage() {
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+  const { staff, logout } = useStaffAuth();
   const [tab, setTab] = useState<Tab>("today");
 
   const today = new Date().toISOString().split("T")[0];
 
   const todayBookings = useQuery(api.bookings.getToday);
   const upcomingBookings = useQuery(api.bookings.getUpcoming, { fromDate: today });
+  const allBookings = useQuery(api.bookings.getAll);
   const allServices = useQuery(api.services.listAll);
   const allBarbers = useQuery(api.barbers.listAll);
+  const allStaff = useQuery(api.staff.listAll);
 
   const updateStatus = useMutation(api.bookings.updateStatus);
   const cancelBooking = useMutation(api.bookings.cancelById);
@@ -42,25 +43,19 @@ export default function AdminPage() {
   const updateBarber = useMutation(api.barbers.update);
   const createBarber = useMutation(api.barbers.create);
   const deleteBarber = useMutation(api.barbers.remove);
-
-  if (authLoading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#080909]">
-        <Loader2 className="w-6 h-6 animate-spin text-gold/40" />
-      </main>
-    );
-  }
-
-  if (!isAuthenticated) {
-    navigate("/auth?returnTo=/admin");
-    return null;
-  }
+  const createStaff = useMutation(api.staff.create);
+  const updateStaff = useMutation(api.staff.update);
+  const activateStaff = useMutation(api.staff.activate);
+  const deactivateStaff = useMutation(api.staff.deactivate);
+  const deleteStaff = useMutation(api.staff.remove);
 
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: "today", label: "Today", count: todayBookings?.filter((b) => b.status !== "cancelled").length },
     { key: "upcoming", label: "Upcoming", count: upcomingBookings?.length },
+    { key: "all", label: "All Bookings", count: allBookings?.length },
     { key: "services", label: "Services", count: allServices?.length },
     { key: "barbers", label: "Barbers", count: allBarbers?.length },
+    { key: "staff", label: "Staff", count: allStaff?.length },
   ];
 
   return (
@@ -80,19 +75,29 @@ export default function AdminPage() {
               Admin Dashboard
             </span>
           </div>
-          <Link
-            to="/"
-            className="text-[11px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors"
-          >
-            View Site
-          </Link>
+          <div className="flex items-center gap-4">
+            <span className="text-[11px] text-warm-gray/40 hidden sm:block">{staff?.name}</span>
+            <Link
+              to="/"
+              className="text-[11px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors"
+            >
+              View Site
+            </Link>
+            <button
+              onClick={logout}
+              className="text-[11px] text-warm-gray/40 hover:text-red-400 tracking-wider uppercase transition-colors flex items-center gap-1"
+            >
+              <LogOut className="w-3 h-3" />
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Tabs */}
       <div className="border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="flex gap-1 overflow-x-auto">
+          <div className="flex gap-1 overflow-x-auto scrollbar-none">
             {tabs.map((t) => (
               <button
                 key={t.key}
@@ -135,6 +140,16 @@ export default function AdminPage() {
             emptyMessage="No upcoming appointments"
           />
         )}
+        {tab === "all" && (
+          <BookingsTable
+            bookings={allBookings ?? []}
+            barbers={allBarbers ?? []}
+            services={allServices ?? []}
+            onUpdateStatus={(id, status) => updateStatus({ id, status })}
+            onCancel={(id) => cancelBooking({ id })}
+            emptyMessage="No bookings yet"
+          />
+        )}
         {tab === "services" && (
           <ServicesTable
             services={allServices ?? []}
@@ -149,6 +164,17 @@ export default function AdminPage() {
             onUpdate={(id, fields) => updateBarber({ id, ...fields })}
             onCreate={(fields) => createBarber(fields)}
             onDelete={(id) => deleteBarber({ id })}
+          />
+        )}
+        {tab === "staff" && (
+          <StaffTable
+            staffList={allStaff ?? []}
+            barbers={allBarbers ?? []}
+            onCreate={(fields) => createStaff(fields)}
+            onUpdate={(staffId, fields) => updateStaff({ staffId, ...fields })}
+            onActivate={(staffId) => activateStaff({ staffId })}
+            onDeactivate={(staffId) => deactivateStaff({ staffId })}
+            onDelete={(staffId) => deleteStaff({ staffId })}
           />
         )}
       </main>
@@ -187,9 +213,9 @@ function BookingsTable({
       {bookings.map((b) => {
         const service = services.find((s) => s._id === b.serviceId);
         const barber =
-          b.barberId === "any"
+          b.barberId === "any" && !b.assignedBarberId
             ? { name: "Any Barber" }
-            : barbers.find((br) => br._id === b.barberId) ?? { name: "Unknown" };
+            : barbers.find((br) => br._id === (b.assignedBarberId ?? b.barberId)) ?? { name: "Unassigned" };
 
         return (
           <div
@@ -198,7 +224,6 @@ function BookingsTable({
               b.status === "cancelled" ? "opacity-50" : ""
             }`}
           >
-            {/* Time & Date */}
             <div className="flex items-center gap-3 sm:w-40 shrink-0">
               <Clock className="w-4 h-4 text-gold/50 shrink-0" />
               <div>
@@ -209,7 +234,6 @@ function BookingsTable({
               </div>
             </div>
 
-            {/* Customer */}
             <div className="flex items-center gap-3 sm:w-48 shrink-0">
               <User className="w-4 h-4 text-gold/50 shrink-0" />
               <div className="min-w-0">
@@ -218,7 +242,6 @@ function BookingsTable({
               </div>
             </div>
 
-            {/* Service & Barber */}
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <Scissors className="w-4 h-4 text-gold/50 shrink-0" />
               <div className="min-w-0">
@@ -227,12 +250,10 @@ function BookingsTable({
               </div>
             </div>
 
-            {/* Reference */}
-            <span className="text-[10px] text-warm-gray/30 font-mono tracking-wider shrink-0">
+            <span className="text-[10px] text-warm-gray/30 font-mono tracking-wider shrink-0 hidden md:block">
               {b.reference}
             </span>
 
-            {/* Actions */}
             <div className="flex items-center gap-2 shrink-0">
               <span
                 className={`text-[9px] tracking-wider uppercase px-2 py-0.5 ${
@@ -339,7 +360,6 @@ function ServicesTable({
         </div>
       ))}
 
-      {/* Add new */}
       {adding ? (
         <div className="bg-[#111] border border-gold/20 p-5 space-y-3">
           <div className="grid grid-cols-2 gap-3">
@@ -501,6 +521,287 @@ function BarbersTable({
         >
           <Plus className="w-3.5 h-3.5" />
           Add Barber
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ── Staff Table ──
+
+function StaffTable({
+  staffList,
+  barbers,
+  onCreate,
+  onUpdate,
+  onActivate,
+  onDeactivate,
+  onDelete,
+}: {
+  staffList: any[];
+  barbers: any[];
+  onCreate: (fields: any) => void;
+  onUpdate: (staffId: any, fields: any) => void;
+  onActivate: (staffId: any) => void;
+  onDeactivate: (staffId: any) => void;
+  onDelete: (staffId: any) => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+  const [newRole, setNewRole] = useState<"admin" | "barber">("barber");
+  const [newPassword, setNewPassword] = useState("");
+  const [newBarberId, setNewBarberId] = useState("");
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editFields, setEditFields] = useState<Record<string, any>>({});
+
+  const handleCreate = () => {
+    if (!newName || !newEmail || !newPassword) return;
+    onCreate({
+      name: newName,
+      email: newEmail,
+      phone: newPhone || undefined,
+      role: newRole,
+      password: newPassword,
+      barberId: newBarberId || undefined,
+    });
+    setNewName("");
+    setNewEmail("");
+    setNewPhone("");
+    setNewRole("barber");
+    setNewPassword("");
+    setNewBarberId("");
+    setAdding(false);
+  };
+
+  const startEdit = (s: any) => {
+    setEditId(s._id);
+    setEditFields({
+      name: s.name,
+      email: s.email,
+      phone: s.phone ?? "",
+      role: s.role,
+      barberId: s.barberId ?? "",
+      password: "",
+    });
+  };
+
+  const saveEdit = () => {
+    if (!editId) return;
+    onUpdate(editId, {
+      name: editFields.name,
+      email: editFields.email,
+      phone: editFields.phone || undefined,
+      role: editFields.role,
+      barberId: editFields.barberId || undefined,
+      password: editFields.password || undefined,
+    });
+    setEditId(null);
+    setEditFields({});
+  };
+
+  return (
+    <div className="space-y-3">
+      {staffList.map((s) => (
+        <div key={s._id} className={`bg-[#111] border p-5 flex flex-col gap-4 ${s.active ? "border-white/5" : "border-white/5 opacity-50"}`}>
+          {editId === s._id ? (
+            /* Edit mode */
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] text-warm-gray/40 uppercase tracking-wider">Name</label>
+                  <input
+                    value={editFields.name}
+                    onChange={(e) => setEditFields({ ...editFields, name: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-warm-gray/40 uppercase tracking-wider">Email</label>
+                  <input
+                    value={editFields.email}
+                    onChange={(e) => setEditFields({ ...editFields, email: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-warm-gray/40 uppercase tracking-wider">Phone</label>
+                  <input
+                    value={editFields.phone}
+                    onChange={(e) => setEditFields({ ...editFields, phone: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-warm-gray/40 uppercase tracking-wider">New Password (leave blank to keep)</label>
+                  <input
+                    type="password"
+                    value={editFields.password}
+                    onChange={(e) => setEditFields({ ...editFields, password: e.target.value })}
+                    placeholder="••••••••"
+                    className="w-full mt-1 px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-warm-gray/40 uppercase tracking-wider">Role</label>
+                  <select
+                    value={editFields.role}
+                    onChange={(e) => setEditFields({ ...editFields, role: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+                  >
+                    <option value="barber">Barber</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                {editFields.role === "barber" && (
+                  <div>
+                    <label className="text-[10px] text-warm-gray/40 uppercase tracking-wider">Linked Barber</label>
+                    <select
+                      value={editFields.barberId}
+                      onChange={(e) => setEditFields({ ...editFields, barberId: e.target.value })}
+                      className="w-full mt-1 px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+                    >
+                      <option value="">None</option>
+                      {barbers.map((b) => (
+                        <option key={b._id} value={b._id}>{b.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={saveEdit}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-gold text-[#080909] text-[11px] font-medium tracking-wider uppercase hover:bg-gold-light transition-colors"
+                >
+                  <Save className="w-3 h-3" /> Save
+                </button>
+                <button
+                  onClick={() => { setEditId(null); setEditFields({}); }}
+                  className="px-4 py-2 text-[11px] text-warm-gray/40 hover:text-ivory tracking-wider uppercase transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* View mode */
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0">
+                <span className="font-display text-sm text-ivory/50">{s.name.charAt(0)}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-ivory text-sm font-medium">{s.name}</p>
+                <p className="text-[11px] text-warm-gray/40">{s.email}</p>
+                {s.barberName && (
+                  <p className="text-[10px] text-gold/60 mt-0.5">Linked to: {s.barberName}</p>
+                )}
+              </div>
+              <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 shrink-0 ${s.role === "admin" ? "text-gold bg-gold/10" : "text-blue-400 bg-blue-500/10"}`}>
+                {s.role}
+              </span>
+              <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 shrink-0 ${s.active ? "text-green-400 bg-green-500/10" : "text-warm-gray/40 bg-white/5"}`}>
+                {s.active ? "Active" : "Inactive"}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => startEdit(s)}
+                  className="text-[10px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors px-2 py-1"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => s.active ? onDeactivate(s._id) : onActivate(s._id)}
+                  className="text-[10px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors px-2 py-1"
+                >
+                  {s.active ? "Deactivate" : "Activate"}
+                </button>
+                <button
+                  onClick={() => onDelete(s._id)}
+                  className="w-7 h-7 flex items-center justify-center text-warm-gray/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Add new staff */}
+      {adding ? (
+        <div className="bg-[#111] border border-gold/20 p-5 space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Full name"
+              className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+            />
+            <input
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              placeholder="Email"
+              type="email"
+              className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+            />
+            <input
+              value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+              placeholder="Phone (optional)"
+              className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+            />
+            <input
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Password"
+              type="password"
+              className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+            />
+            <select
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value as "admin" | "barber")}
+              className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+            >
+              <option value="barber">Barber</option>
+              <option value="admin">Admin</option>
+            </select>
+            {newRole === "barber" && (
+              <select
+                value={newBarberId}
+                onChange={(e) => setNewBarberId(e.target.value)}
+                className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
+              >
+                <option value="">Link to barber profile (optional)</option>
+                {barbers.map((b) => (
+                  <option key={b._id} value={b._id}>{b.name}</option>
+                ))}
+              </select>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={handleCreate}
+              className="flex items-center gap-1.5 px-4 py-2 bg-gold text-[#080909] text-[11px] font-medium tracking-wider uppercase hover:bg-gold-light transition-colors"
+            >
+              <Save className="w-3 h-3" /> Save
+            </button>
+            <button
+              onClick={() => setAdding(false)}
+              className="px-4 py-2 text-[11px] text-warm-gray/40 hover:text-ivory tracking-wider uppercase transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          onClick={() => setAdding(true)}
+          className="flex items-center gap-2 px-5 py-3 border border-dashed border-white/10 text-warm-gray/40 text-[12px] tracking-wider uppercase hover:border-gold/30 hover:text-gold transition-all w-full justify-center"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Add Staff Member
         </button>
       )}
     </div>

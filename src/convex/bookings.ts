@@ -12,7 +12,8 @@ function generateReference(date: string): string {
   return `EB-${date.replace(/-/g, "")}-${suffix}`;
 }
 
-/** Create a new booking. Validates slot availability atomically. */
+/** Create a new booking. Validates slot availability atomically.
+ *  When barberId is "any", auto-assigns an available active barber. */
 export const create = mutation({
   args: {
     serviceId: v.id("services"),
@@ -32,47 +33,63 @@ export const create = mutation({
       throw new Error("Service not found or inactive");
     }
 
-    // Check for conflicting bookings
+    // Gather all existing bookings for this date
     const existingBookings = await ctx.db
       .query("bookings")
       .withIndex("by_date", (q) => q.eq("date", args.date))
       .collect();
 
-    const conflict = existingBookings.some((booking) => {
-      if (booking.status === "cancelled") return false;
-      const sameBarber =
-        booking.barberId === args.barberId ||
-        booking.barberId === "any" ||
-        args.barberId === "any";
-      if (!sameBarber) return false;
-      return booking.startTime < args.endTime && booking.endTime > args.startTime;
-    });
+    const activeBookings = existingBookings.filter(
+      (b) => b.status !== "cancelled",
+    );
 
-    if (conflict) {
-      throw new Error("This time slot is no longer available. Please choose another.");
-    }
+    // Determine the actual barberId to assign
+    let assignedBarberId: Id<"barbers"> | undefined;
 
-    // Resolve barber name for "any" booking
-    let resolvedBarberId = args.barberId;
     if (args.barberId === "any") {
-      // Pick the first available barber for this slot
+      // Auto-assign: find first active barber with no conflict
       const activeBarbers = await ctx.db
         .query("barbers")
         .withIndex("by_active", (q) => q.eq("active", true))
         .collect();
 
-      for (const b of activeBarbers) {
-        const bConflict = existingBookings.some((booking) => {
-          if (booking.status === "cancelled") return false;
-          const sameBarber = booking.barberId === b._id;
-          if (!sameBarber) return false;
-          return booking.startTime < args.endTime && booking.endTime > args.startTime;
+      for (const barber of activeBarbers) {
+        const hasConflict = activeBookings.some((booking) => {
+          // Check against the barber's assigned barber ID (resolved or direct)
+          const bookingBarber =
+            booking.assignedBarberId ?? (booking.barberId !== "any" ? booking.barberId : null);
+          if (bookingBarber !== barber._id) return false;
+          return (
+            booking.startTime < args.endTime && booking.endTime > args.startTime
+          );
         });
-        if (!bConflict) {
-          resolvedBarberId = b._id;
+        if (!hasConflict) {
+          assignedBarberId = barber._id;
           break;
         }
       }
+
+      if (!assignedBarberId) {
+        throw new Error(
+          "No barbers are available for this time slot. Please try another time.",
+        );
+      }
+    } else {
+      // Specific barber selected — verify no conflict
+      const hasConflict = activeBookings.some((booking) => {
+        const bookingBarber =
+          booking.assignedBarberId ?? (booking.barberId !== "any" ? booking.barberId : null);
+        if (bookingBarber !== args.barberId) return false;
+        return (
+          booking.startTime < args.endTime && booking.endTime > args.startTime
+        );
+      });
+      if (hasConflict) {
+        throw new Error(
+          "This time slot is no longer available. Please choose another.",
+        );
+      }
+      assignedBarberId = args.barberId;
     }
 
     const reference = generateReference(args.date);
@@ -80,7 +97,8 @@ export const create = mutation({
     const bookingId = await ctx.db.insert("bookings", {
       reference,
       serviceId: args.serviceId,
-      barberId: resolvedBarberId,
+      barberId: args.barberId,
+      assignedBarberId,
       date: args.date,
       startTime: args.startTime,
       endTime: args.endTime,
@@ -109,7 +127,7 @@ export const cancel = mutation({
   },
 });
 
-/** Cancel a booking by id (admin). */
+/** Cancel a booking by id (admin/staff). */
 export const cancelById = mutation({
   args: { id: v.id("bookings") },
   handler: async (ctx, args) => {
@@ -117,7 +135,7 @@ export const cancelById = mutation({
   },
 });
 
-/** Update booking status (admin). */
+/** Update booking status (admin/staff). */
 export const updateStatus = mutation({
   args: {
     id: v.id("bookings"),
@@ -150,7 +168,9 @@ export const getByEmail = query({
   handler: async (ctx, args) => {
     return await ctx.db
       .query("bookings")
-      .withIndex("by_customer_email", (q) => q.eq("customerEmail", args.email))
+      .withIndex("by_customer_email", (q) =>
+        q.eq("customerEmail", args.email),
+      )
       .collect();
   },
 });
@@ -173,8 +193,14 @@ export const getUpcoming = query({
   handler: async (ctx, args) => {
     const all = await ctx.db.query("bookings").collect();
     return all
-      .filter((b) => b.date >= args.fromDate && b.status !== "cancelled")
-      .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+      .filter(
+        (b) => b.date >= args.fromDate && b.status !== "cancelled",
+      )
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) ||
+          a.startTime.localeCompare(b.startTime),
+      );
   },
 });
 
@@ -183,5 +209,49 @@ export const getAll = query({
   args: {},
   handler: async (ctx) => {
     return await ctx.db.query("bookings").collect();
+  },
+});
+
+// ── Employee / Barber Queries ──
+
+/** Employee: get today's bookings assigned to a specific barber. */
+export const getTodayForBarber = query({
+  args: { barberId: v.id("barbers") },
+  handler: async (ctx, args) => {
+    const today = new Date().toISOString().split("T")[0];
+    const allToday = await ctx.db
+      .query("bookings")
+      .withIndex("by_date", (q) => q.eq("date", today))
+      .collect();
+    return allToday.filter((b) => {
+      if (b.status === "cancelled") return false;
+      // Match if assigned to this barber, or if barberId matches directly
+      if (b.assignedBarberId === args.barberId) return true;
+      if (b.barberId === args.barberId) return true;
+      return false;
+    });
+  },
+});
+
+/** Employee: get upcoming bookings assigned to a specific barber. */
+export const getUpcomingForBarber = query({
+  args: {
+    barberId: v.id("barbers"),
+    fromDate: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const all = await ctx.db.query("bookings").collect();
+    return all
+      .filter((b) => {
+        if (b.date < args.fromDate || b.status === "cancelled") return false;
+        if (b.assignedBarberId === args.barberId) return true;
+        if (b.barberId === args.barberId) return true;
+        return false;
+      })
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) ||
+          a.startTime.localeCompare(b.startTime),
+      );
   },
 });

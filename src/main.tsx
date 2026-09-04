@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { RequireStaff } from "@/components/RequireStaff";
 import { VlyToolbar } from "../vly-toolbar-readonly.tsx";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient } from "convex/react";
@@ -15,6 +16,8 @@ const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const BookPage = lazy(() => import("./pages/Book.tsx"));
 const MyBookingPage = lazy(() => import("./pages/MyBooking.tsx"));
 const AdminPage = lazy(() => import("./pages/Admin.tsx"));
+const EmployeePage = lazy(() => import("./pages/Employee.tsx"));
+const StaffLoginPage = lazy(() => import("./pages/StaffLogin.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 // Simple loading fallback for route transitions
@@ -124,10 +127,26 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/" element={<Landing />} />
               <Route path="/book" element={<BookPage />} />
               <Route path="/my-booking" element={<MyBookingPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <RequireStaff adminOnly>
+                    <AdminPage />
+                  </RequireStaff>
+                }
+              />
+              <Route
+                path="/employee"
+                element={
+                  <RequireStaff>
+                    <EmployeePage />
+                  </RequireStaff>
+                }
+              />
+              <Route path="/staff-login" element={<StaffLoginPage />} />
               <Route
                 path="/auth"
-                element={<AuthPage redirectAfterAuth="/admin" />}
+                element={<AuthPage redirectAfterAuth="/dashboard" />}
               />
               <Route
                 path="/dashboard"
