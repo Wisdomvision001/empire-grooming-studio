@@ -58,6 +58,7 @@ const schema = defineSchema(
       name: v.string(),
       specialty: v.string(),
       avatarUrl: v.optional(v.string()),
+      avatarStorageId: v.optional(v.id("_storage")),
       active: v.boolean(),
       sortOrder: v.number(),
     }).index("by_active", ["active"]),

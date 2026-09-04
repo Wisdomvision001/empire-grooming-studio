@@ -5,8 +5,10 @@ import { Link } from "react-router";
 import { useStaffAuth } from "@/hooks/use-staff-auth";
 import {
   Crown, Calendar, Clock, User, Scissors, Check, X, Loader2,
-  Plus, Trash2, Save, Users, Settings, LogOut,
+  Plus, Trash2, Save, Users, Settings, LogOut, ImagePlus, ImageOff,
 } from "lucide-react";
+import { BarberAvatar } from "@/components/BarberAvatar";
+import type { Id } from "@/convex/_generated/dataModel";
 
 function formatTime(time: string) {
   const [h, m] = time.split(":").map(Number);
@@ -434,57 +436,196 @@ function BarbersTable({
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newSpecialty, setNewSpecialty] = useState("");
+  const [newPhoto, setNewPhoto] = useState<{ file: File; url: string } | null>(null);
 
-  const handleCreate = () => {
-    if (!newName) return;
-    onCreate({
-      name: newName,
-      specialty: newSpecialty || "Grooming",
-      active: true,
-      sortOrder: barbers.length + 1,
+  // In-row photo replacement state.
+  const [replacingId, setReplacingId] = useState<string | null>(null);
+  const [replacePreview, setReplacePreview] = useState<{ file: File; url: string } | null>(null);
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  const generateUploadUrl = useMutation(api.barbers.generateUploadUrl);
+  const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+  const pickPhoto = (file: File | undefined, target: "new" | "replace") => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Please choose an image file.");
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError("Photo must be smaller than 5 MB.");
+      return;
+    }
+    setPhotoError(null);
+    if (target === "new") {
+      if (newPhoto) URL.revokeObjectURL(newPhoto.url);
+      setNewPhoto({ file, url: URL.createObjectURL(file) });
+    } else {
+      if (replacePreview) URL.revokeObjectURL(replacePreview.url);
+      setReplacePreview({ file, url: URL.createObjectURL(file) });
+    }
+  };
+
+  const uploadPhoto = async (file: File): Promise<Id<"_storage">> => {
+    const postUrl = await generateUploadUrl();
+    const res = await fetch(postUrl, {
+      method: "POST",
+      headers: { "Content-Type": file.type },
+      body: file,
     });
-    setNewName("");
-    setNewSpecialty("");
-    setAdding(false);
+    if (!res.ok) throw new Error("Photo upload failed");
+    const { storageId } = await res.json();
+    return storageId as Id<"_storage">;
+  };
+
+  const handleCreate = async () => {
+    if (!newName || savingPhoto) return;
+    setSavingPhoto(true);
+    try {
+      const avatarStorageId = newPhoto ? await uploadPhoto(newPhoto.file) : undefined;
+      onCreate({
+        name: newName,
+        specialty: newSpecialty || "Grooming",
+        active: true,
+        sortOrder: barbers.length + 1,
+        ...(avatarStorageId ? { avatarStorageId } : {}),
+      });
+      if (newPhoto) URL.revokeObjectURL(newPhoto.url);
+      setNewPhoto(null);
+      setNewName("");
+      setNewSpecialty("");
+      setAdding(false);
+      setPhotoError(null);
+    } catch {
+      setPhotoError("Photo upload failed. Please try again.");
+    } finally {
+      setSavingPhoto(false);
+    }
+  };
+
+  const saveReplace = async () => {
+    if (!replacingId || !replacePreview || savingPhoto) return;
+    setSavingPhoto(true);
+    try {
+      const avatarStorageId = await uploadPhoto(replacePreview.file);
+      await onUpdate(replacingId, { avatarStorageId });
+      URL.revokeObjectURL(replacePreview.url);
+      setReplacePreview(null);
+      setReplacingId(null);
+      setPhotoError(null);
+    } catch {
+      setPhotoError("Photo upload failed. Please try again.");
+    } finally {
+      setSavingPhoto(false);
+    }
+  };
+
+  const removePhoto = async (id: string) => {
+    if (savingPhoto) return;
+    setSavingPhoto(true);
+    try {
+      await onUpdate(id, { avatarStorageId: null });
+    } finally {
+      setSavingPhoto(false);
+    }
   };
 
   return (
     <div className="space-y-3">
       {barbers.map((b) => (
         <div key={b._id} className="bg-[#111] border border-white/5 p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 overflow-hidden">
-            {b.avatarUrl ? (
-              <img src={b.avatarUrl} alt={b.name} className="w-full h-full object-cover" />
-            ) : (
-              <span className="font-display text-sm text-ivory/50">{b.name.charAt(0)}</span>
-            )}
-          </div>
+          <BarberAvatar
+            name={b.name}
+            avatarUrl={b.avatarUrl}
+            avatarStorageId={b.avatarStorageId}
+            className="w-10 h-10"
+          />
           <div className="flex-1 min-w-0">
             <p className="text-ivory text-sm font-medium">{b.name}</p>
             <p className="text-[11px] text-warm-gray/40 mt-0.5">{b.specialty}</p>
           </div>
-          <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 shrink-0 ${b.active ? "text-green-400 bg-green-500/10" : "text-warm-gray/40 bg-white/5"}`}>
-            {b.active ? "Active" : "Inactive"}
-          </span>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => onUpdate(b._id, { active: !b.active })}
-              className="text-[10px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors px-2 py-1"
-            >
-              {b.active ? "Deactivate" : "Activate"}
-            </button>
-            <button
-              onClick={() => onDelete(b._id)}
-              className="w-7 h-7 flex items-center justify-center text-warm-gray/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          {replacingId === b._id && replacePreview ? (
+            /* Photo replacement preview + save/cancel */
+            <div className="flex items-center gap-2 shrink-0">
+              <img
+                src={replacePreview.url}
+                alt={`New photo preview for ${b.name}`}
+                className="w-10 h-10 rounded-full object-cover ring-1 ring-gold/40"
+              />
+              <button
+                onClick={saveReplace}
+                disabled={savingPhoto}
+                className="flex items-center gap-1 text-[10px] text-gold hover:text-gold-light tracking-wider uppercase transition-colors px-2 py-1 disabled:opacity-50"
+              >
+                {savingPhoto ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
+                Save
+              </button>
+              <button
+                onClick={() => {
+                  URL.revokeObjectURL(replacePreview.url);
+                  setReplacePreview(null);
+                  setReplacingId(null);
+                  setPhotoError(null);
+                }}
+                className="text-[10px] text-warm-gray/40 hover:text-ivory tracking-wider uppercase transition-colors px-2 py-1"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <>
+              <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 shrink-0 ${b.active ? "text-green-400 bg-green-500/10" : "text-warm-gray/40 bg-white/5"}`}>
+                {b.active ? "Active" : "Inactive"}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <label className="flex items-center gap-1 text-[10px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors px-2 py-1 cursor-pointer">
+                  <ImagePlus className="w-3 h-3" />
+                  {b.avatarStorageId || b.avatarUrl ? "Replace Photo" : "Add Photo"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) {
+                        pickPhoto(f, "replace");
+                        setReplacingId(b._id);
+                      }
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {(b.avatarStorageId || b.avatarUrl) && (
+                  <button
+                    onClick={() => removePhoto(b._id)}
+                    disabled={savingPhoto}
+                    className="flex items-center gap-1 text-[10px] text-warm-gray/40 hover:text-red-400 tracking-wider uppercase transition-colors px-2 py-1 disabled:opacity-50"
+                  >
+                    <ImageOff className="w-3 h-3" />
+                    Remove
+                  </button>
+                )}
+                <button
+                  onClick={() => onUpdate(b._id, { active: !b.active })}
+                  className="text-[10px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors px-2 py-1"
+                >
+                  {b.active ? "Deactivate" : "Activate"}
+                </button>
+                <button
+                  onClick={() => onDelete(b._id)}
+                  className="w-7 h-7 flex items-center justify-center text-warm-gray/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </>
+          )}
         </div>
       ))}
 
       {adding ? (
-        <div className="bg-[#111] border border-gold/20 p-5 space-y-3">
+        <div className="bg-[#111] border border-gold/20 p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <input
               value={newName}
@@ -499,15 +640,63 @@ function BarbersTable({
               className="px-3 py-2 bg-[#0a0a0a] border border-white/5 text-ivory text-sm focus:border-gold/40 focus:outline-none"
             />
           </div>
+          {/* Profile photo picker with preview */}
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center overflow-hidden ring-1 ring-white/10 shrink-0">
+              {newPhoto ? (
+                <img src={newPhoto.url} alt="Profile photo preview" className="w-full h-full object-cover" />
+              ) : (
+                <span className="font-display text-lg text-ivory/50">{newName.charAt(0) || "?"}</span>
+              )}
+            </div>
+            <div className="flex flex-col gap-1">
+              <div className="flex gap-2">
+                <label className="flex items-center gap-1.5 text-[10px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors border border-white/10 hover:border-gold/30 px-3 py-1.5 cursor-pointer">
+                  <ImagePlus className="w-3 h-3" />
+                  {newPhoto ? "Change Photo" : "Upload Photo"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      pickPhoto(e.target.files?.[0], "new");
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {newPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(newPhoto.url);
+                      setNewPhoto(null);
+                    }}
+                    className="flex items-center gap-1.5 text-[10px] text-warm-gray/40 hover:text-red-400 tracking-wider uppercase transition-colors border border-white/10 px-3 py-1.5"
+                  >
+                    <ImageOff className="w-3 h-3" />
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px] text-warm-gray/30">JPG, PNG or WebP · max 5 MB</p>
+            </div>
+          </div>
+          {photoError && <p className="text-[11px] text-red-400">{photoError}</p>}
           <div className="flex gap-2">
             <button
               onClick={handleCreate}
-              className="flex items-center gap-1.5 px-4 py-2 bg-gold text-[#080909] text-[11px] font-medium tracking-wider uppercase hover:bg-gold-light transition-colors"
+              disabled={savingPhoto}
+              className="flex items-center gap-1.5 px-4 py-2 bg-gold text-[#080909] text-[11px] font-medium tracking-wider uppercase hover:bg-gold-light transition-colors disabled:opacity-50"
             >
-              <Save className="w-3 h-3" /> Save
+              {savingPhoto ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
             </button>
             <button
-              onClick={() => setAdding(false)}
+              onClick={() => {
+                if (newPhoto) URL.revokeObjectURL(newPhoto.url);
+                setNewPhoto(null);
+                setAdding(false);
+                setPhotoError(null);
+              }}
               className="px-4 py-2 text-[11px] text-warm-gray/40 hover:text-ivory tracking-wider uppercase transition-colors"
             >
               Cancel

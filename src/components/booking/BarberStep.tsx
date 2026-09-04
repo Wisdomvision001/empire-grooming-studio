@@ -1,5 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { BarberAvatar } from "@/components/BarberAvatar";
+
 import { User } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
 
@@ -70,25 +72,15 @@ export default function BarberStep({ selectedId, onSelect }: BarberStepProps) {
                   : "bg-[#111] border-white/5 hover:border-gold/15"
               }`}
             >
-              <div
-                className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 transition-colors overflow-hidden ${
-                  isSelected
-                    ? "ring-2 ring-gold/40"
-                    : "ring-1 ring-white/10"
+              <BarberAvatar
+                name={barber.name}
+                avatarUrl={barber.avatarUrl}
+                avatarStorageId={barber.avatarStorageId}
+                className={`w-16 h-16 mx-auto mb-4 transition-colors ${
+                  isSelected ? "ring-2 ring-gold/40" : "ring-1 ring-white/10"
                 }`}
-              >
-                {barber.avatarUrl ? (
-                  <img
-                    src={barber.avatarUrl}
-                    alt={barber.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-display text-xl text-ivory/60">
-                    {barber.name.charAt(0)}
-                  </span>
-                )}
-              </div>
+                letterClassName="text-xl text-ivory/60"
+              />
               <h3 className="text-[13px] font-semibold tracking-[0.1em] uppercase text-ivory mb-1">
                 {barber.name}
               </h3>
