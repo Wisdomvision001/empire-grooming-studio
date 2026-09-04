@@ -1,7 +1,8 @@
+import { Link } from "react-router";
 import { SectionReveal } from "./SectionReveal";
 import { IMAGES } from "@/lib/images";
 
-const BOOK_URL = "/book";
+
 
 export default function BookingCTA() {
   return (
@@ -37,15 +38,15 @@ export default function BookingCTA() {
         </SectionReveal>
 
         <SectionReveal delay={0.3}>
-          <a
-            href={BOOK_URL}
+          <Link
+            to="/book"
             className="group inline-flex items-center gap-3 px-10 py-4 bg-gold text-[#080909] text-[14px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300"
           >
             Book Appointment
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
               →
             </span>
-          </a>
+          </Link>
         </SectionReveal>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -114,12 +115,12 @@ export default function BookPage() {
       {/* Minimal header */}
       <header className="border-b border-white/5">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2 group">
+          <Link to="/" className="flex items-center gap-2 group">
             <Crown className="w-5 h-5 text-gold transition-colors group-hover:text-gold-light" strokeWidth={1.5} />
             <span className="font-display text-xl font-semibold tracking-[0.15em] text-ivory">
               EMPIRE
             </span>
-          </a>
+          </Link>
           <span className="text-[11px] tracking-[0.15em] uppercase text-warm-gray/40">
             Book Appointment
           </span>

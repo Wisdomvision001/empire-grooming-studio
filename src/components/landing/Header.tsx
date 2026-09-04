@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Crown } from "lucide-react";
 
@@ -12,7 +13,7 @@ const NAV_ITEMS = [
   { label: "Contact", href: "#contact" },
 ];
 
-const BOOK_URL = "/book";
+
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -79,12 +80,12 @@ export default function Header() {
           </div>
 
           {/* Desktop CTA */}
-          <a
-            href={BOOK_URL}
+          <Link
+            to="/book"
             className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[13px] font-medium tracking-[0.1em] uppercase hover:bg-gold/20 hover:border-gold/50 transition-all duration-300"
           >
             Book Appointment
-          </a>
+          </Link>
 
           {/* Mobile Toggle */}
           <button
@@ -121,15 +122,18 @@ export default function Header() {
                   {item.label}
                 </motion.a>
               ))}
-              <motion.a
-                href={BOOK_URL}
+              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="mt-4 px-8 py-3 bg-gold text-[#080909] text-sm font-semibold tracking-[0.1em] uppercase"
               >
-                Book Appointment
-              </motion.a>
+                <Link
+                  to="/book"
+                  className="mt-4 inline-block px-8 py-3 bg-gold text-[#080909] text-sm font-semibold tracking-[0.1em] uppercase"
+                >
+                  Book Appointment
+                </Link>
+              </motion.div>
             </nav>
           </motion.div>
         )}

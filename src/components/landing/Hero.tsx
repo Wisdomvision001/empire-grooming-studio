@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router";
 import { ChevronDown, Instagram, MapPin } from "lucide-react";
 import { IMAGES } from "@/lib/images";
 
-const BOOK_URL = "/book";
+
 
 export default function Hero() {
   const handleScroll = (href: string) => {
@@ -111,15 +112,15 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 1.6 }}
           className="flex flex-col sm:flex-row items-center gap-4 mt-10"
         >
-          <a
-            href={BOOK_URL}
+          <Link
+            to="/book"
             className="group px-8 py-3.5 bg-gold text-[#080909] text-[13px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300 flex items-center gap-3"
           >
             Book Your Chair
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
               →
             </span>
-          </a>
+          </Link>
           <button
             onClick={() => handleScroll("#services")}
             className="px-8 py-3.5 border border-white/15 text-ivory text-[13px] font-medium tracking-[0.12em] uppercase hover:border-gold/40 hover:text-gold transition-all duration-300"

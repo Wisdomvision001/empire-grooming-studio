@@ -1,6 +1,5 @@
+import { Link } from "react-router";
 import { Crown, Instagram, MapPin, Phone } from "lucide-react";
-
-const BOOK_URL = "/book";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -34,12 +33,12 @@ export default function Footer() {
             <p className="text-xs text-warm-gray/50 leading-relaxed mb-6">
               Premium men's grooming in the heart of Yonkers, New York. Where precision meets luxury.
             </p>
-            <a
-              href={BOOK_URL}
+            <Link
+              to="/book"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-gold/20 transition-all duration-300"
             >
               Book Now
-            </a>
+            </Link>
           </div>
 
           {/* Navigation */}
@@ -50,18 +49,25 @@ export default function Footer() {
             <ul className="space-y-3">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => {
-                      if (link.href.startsWith("#")) {
+                  {link.href.startsWith("#") ? (
+                    <a
+                      href={link.href}
+                      onClick={(e) => {
                         e.preventDefault();
                         handleNavClick(link.href);
-                      }
-                    }}
-                    className="text-sm text-warm-gray/50 hover:text-gold transition-colors duration-300"
-                  >
-                    {link.label}
-                  </a>
+                      }}
+                      className="text-sm text-warm-gray/50 hover:text-gold transition-colors duration-300"
+                    >
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link
+                      to={link.href}
+                      className="text-sm text-warm-gray/50 hover:text-gold transition-colors duration-300"
+                    >
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAuth } from "@/hooks/use-auth";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   Crown, Calendar, Clock, User, Scissors, Check, X, Loader2,
   Plus, Trash2, Save,
@@ -69,23 +69,23 @@ export default function AdminPage() {
       <header className="border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <a href="/" className="flex items-center gap-2 group">
+            <Link to="/" className="flex items-center gap-2 group">
               <Crown className="w-5 h-5 text-gold" strokeWidth={1.5} />
               <span className="font-display text-xl font-semibold tracking-[0.15em] text-ivory">
                 EMPIRE
               </span>
-            </a>
+            </Link>
             <span className="text-warm-gray/20">|</span>
             <span className="text-[11px] tracking-[0.15em] uppercase text-warm-gray/40">
               Admin Dashboard
             </span>
           </div>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="text-[11px] text-warm-gray/40 hover:text-gold tracking-wider uppercase transition-colors"
           >
             View Site
-          </a>
+          </Link>
         </div>
       </header>
 
