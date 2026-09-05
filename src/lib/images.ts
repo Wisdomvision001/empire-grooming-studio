@@ -1,14 +1,14 @@
 // High-quality Unsplash images for Empire Barber Studio
 export const IMAGES = {
-  hero: "https://images.unsplash.com/photo-1585747860019-024de4c8028e?w=1920&q=85&auto=format&fit=crop",
+  hero: "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=1920&q=85&auto=format&fit=crop",
   about: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=1200&q=85&auto=format&fit=crop",
   haircut: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=800&q=85&auto=format&fit=crop",
-  beard: "https://images.unsplash.com/photo-1519019121990-5f411629abc7?w=800&q=85&auto=format&fit=crop",
+  beard: "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=800&q=85&auto=format&fit=crop",
   shave: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=85&auto=format&fit=crop",
   styling: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=800&q=85&auto=format&fit=crop",
   nails: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=85&auto=format&fit=crop",
   packages: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=85&auto=format&fit=crop",
-  gallery1: "https://images.unsplash.com/photo-1585747860019-024de4c8028e?w=600&q=80&auto=format&fit=crop",
+  gallery1: "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=600&q=80&auto=format&fit=crop",
   gallery2: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80&auto=format&fit=crop",
   gallery3: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=600&q=80&auto=format&fit=crop",
   gallery4: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=600&q=80&auto=format&fit=crop",
