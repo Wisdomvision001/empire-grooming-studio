@@ -38,10 +38,10 @@ export default function ExperienceStrip() {
                   className="w-7 h-7 text-gold mb-4"
                   strokeWidth={1.2}
                 />
-                <h3 className="text-[12px] font-semibold tracking-[0.2em] uppercase text-ivory mb-2">
+                <h3 className="text-[13px] sm:text-sm font-semibold tracking-[0.15em] uppercase text-ivory mb-2">
                   {benefit.title}
                 </h3>
-                <p className="text-xs text-warm-gray/60 tracking-wide">
+                <p className="text-sm text-warm-gray/60 tracking-wide">
                   {benefit.description}
                 </p>
               </div>

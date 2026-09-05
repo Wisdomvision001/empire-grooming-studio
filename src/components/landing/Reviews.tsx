@@ -71,12 +71,12 @@ export default function Reviews() {
         {/* Header */}
         <div className="text-center mb-16">
           <SectionReveal>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-gold/70 mb-4">
+            <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/70 mb-4">
               What They Say
             </p>
           </SectionReveal>
           <SectionReveal delay={0.1}>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-ivory tracking-wide">
+            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-light text-ivory tracking-wide">
               Reviews
             </h2>
           </SectionReveal>
@@ -99,15 +99,15 @@ export default function Reviews() {
               className="text-center max-w-2xl mx-auto"
             >
               <Quote className="w-10 h-10 text-gold/20 mx-auto mb-8" />
-              <p className="font-display text-xl sm:text-2xl text-ivory/90 leading-relaxed italic">
+              <p className="font-display text-2xl sm:text-3xl text-ivory/90 leading-relaxed italic">
                 "{REVIEWS[current].text}"
               </p>
               <div className="mt-8 flex flex-col items-center gap-2">
                 <StarRating count={REVIEWS[current].rating} />
-                <p className="text-[12px] text-warm-gray/50 tracking-wider">
+                <p className="text-[13px] sm:text-sm text-warm-gray/50 tracking-wider">
                   {REVIEWS[current].author}
                 </p>
-                <p className="text-[10px] text-gold/40 tracking-[0.15em] uppercase">
+                <p className="text-[11px] sm:text-[12px] text-gold/40 tracking-[0.15em] uppercase">
                   via {REVIEWS[current].source}
                 </p>
               </div>

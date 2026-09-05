@@ -60,7 +60,7 @@ export default function Header() {
             className="flex items-center gap-2 group"
           >
             <Crown className="w-5 h-5 text-gold transition-colors group-hover:text-gold-light" strokeWidth={1.5} />
-            <span className="font-display text-xl sm:text-2xl font-semibold tracking-[0.15em] text-ivory">
+            <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[0.15em] text-ivory">
               EMPIRE
             </span>
           </a>
@@ -72,7 +72,7 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={(e) => { e.preventDefault(); handleNavClick(item.href); }}
-                className="text-[13px] font-medium tracking-[0.1em] uppercase text-warm-gray hover:text-gold transition-colors duration-300"
+                className="text-[13px] sm:text-sm font-medium tracking-[0.1em] uppercase text-warm-gray hover:text-gold transition-colors duration-300"
               >
                 {item.label}
               </a>
@@ -82,7 +82,7 @@ export default function Header() {
           {/* Desktop CTA */}
           <Link
             to="/book"
-            className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[13px] font-medium tracking-[0.1em] uppercase hover:bg-gold/20 hover:border-gold/50 transition-all duration-300"
+            className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[13px] sm:text-sm font-medium tracking-[0.1em] uppercase hover:bg-gold/20 hover:border-gold/50 transition-all duration-300"
           >
             Book Appointment
           </Link>
@@ -117,7 +117,7 @@ export default function Header() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 + i * 0.06 }}
-                  className="font-display text-3xl text-ivory hover:text-gold transition-colors tracking-wider"
+                  className="font-display text-4xl sm:text-5xl text-ivory hover:text-gold transition-colors tracking-wider"
                 >
                   {item.label}
                 </motion.a>
@@ -129,7 +129,7 @@ export default function Header() {
               >
                 <Link
                   to="/book"
-                  className="mt-4 inline-block px-8 py-3 bg-gold text-[#080909] text-sm font-semibold tracking-[0.1em] uppercase"
+                  className="mt-4 inline-block px-8 py-3 bg-gold text-[#080909] text-base font-semibold tracking-[0.1em] uppercase"
                 >
                   Book Appointment
                 </Link>

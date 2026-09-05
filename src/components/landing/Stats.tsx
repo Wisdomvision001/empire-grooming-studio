@@ -15,13 +15,13 @@ export default function Stats() {
           {STATS.map((stat, i) => (
             <SectionReveal key={stat.label} delay={i * 0.1}>
               <div className="flex flex-col items-center text-center px-6 py-4 sm:py-0">
-                <div className="font-display text-4xl sm:text-5xl font-light text-gold tracking-wide">
+                <div className="font-display text-5xl sm:text-6xl font-light text-gold tracking-wide">
                   {stat.value}
                   {stat.suffix && (
-                    <span className="text-gold/50 text-lg ml-0.5">{stat.suffix}</span>
+                    <span className="text-gold/50 text-xl sm:text-2xl ml-0.5">{stat.suffix}</span>
                   )}
                 </div>
-                <p className="text-[11px] tracking-[0.2em] uppercase text-warm-gray/50 mt-3">
+                <p className="text-[12px] sm:text-[13px] tracking-[0.2em] uppercase text-warm-gray/50 mt-3">
                   {stat.label}
                 </p>
               </div>

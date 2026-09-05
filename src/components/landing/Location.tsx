@@ -15,12 +15,12 @@ export default function Location() {
         {/* Header */}
         <div className="text-center mb-16">
           <SectionReveal>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-gold/70 mb-4">
+            <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/70 mb-4">
               Find Us
             </p>
           </SectionReveal>
           <SectionReveal delay={0.1}>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-ivory tracking-wide">
+            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-light text-ivory tracking-wide">
               Visit the Empire
             </h2>
           </SectionReveal>
@@ -54,10 +54,10 @@ export default function Location() {
                 <div className="flex items-start gap-4">
                   <MapPin className="w-5 h-5 text-gold/60 mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <h3 className="text-[12px] font-semibold tracking-[0.15em] uppercase text-ivory mb-1">
+                    <h3 className="text-[13px] sm:text-sm font-semibold tracking-[0.15em] uppercase text-ivory mb-1">
                       Empire Barber Studio
                     </h3>
-                    <p className="text-sm text-warm-gray/60">
+                    <p className="text-[14px] sm:text-[15px] text-warm-gray/60">
                       851 Yonkers Ave, Suite C<br />
                       Yonkers, NY 10704
                     </p>
@@ -72,14 +72,14 @@ export default function Location() {
                 <div className="flex items-start gap-4">
                   <Clock className="w-5 h-5 text-gold/60 mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div className="flex-1">
-                    <h3 className="text-[12px] font-semibold tracking-[0.15em] uppercase text-ivory mb-3">
+                    <h3 className="text-[13px] sm:text-sm font-semibold tracking-[0.15em] uppercase text-ivory mb-3">
                       Opening Hours
                     </h3>
                     <div className="space-y-2">
                       {HOURS.map((h) => (
                         <div key={h.day} className="flex justify-between items-center">
-                          <span className="text-sm text-warm-gray/60">{h.day}</span>
-                          <span className="text-sm text-ivory/80">{h.time}</span>
+                          <span className="text-[14px] sm:text-[15px] text-warm-gray/60">{h.day}</span>
+                          <span className="text-[14px] sm:text-[15px] text-ivory/80">{h.time}</span>
                         </div>
                       ))}
                     </div>
@@ -94,12 +94,12 @@ export default function Location() {
                 <div className="flex items-start gap-4">
                   <Phone className="w-5 h-5 text-gold/60 mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <h3 className="text-[12px] font-semibold tracking-[0.15em] uppercase text-ivory mb-1">
+                    <h3 className="text-[13px] sm:text-sm font-semibold tracking-[0.15em] uppercase text-ivory mb-1">
                       Contact
                     </h3>
                     <a
                       href="tel:+19144570483"
-                      className="text-sm text-warm-gray/60 hover:text-gold transition-colors"
+                      className="text-[14px] sm:text-[15px] text-warm-gray/60 hover:text-gold transition-colors"
                     >
                       (914) 457-0483
                     </a>
@@ -114,7 +114,7 @@ export default function Location() {
                 href={MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-3 w-full py-4 bg-gold/10 border border-gold/30 text-gold text-[13px] font-medium tracking-[0.12em] uppercase hover:bg-gold/20 hover:border-gold/50 transition-all duration-300"
+                className="flex items-center justify-center gap-3 w-full py-4 bg-gold/10 border border-gold/30 text-gold text-[14px] sm:text-[15px] font-medium tracking-[0.12em] uppercase hover:bg-gold/20 hover:border-gold/50 transition-all duration-300"
               >
                 <Navigation className="w-4 h-4" />
                 Get Directions

@@ -54,12 +54,12 @@ export default function Services() {
         {/* Header */}
         <div className="text-center mb-16">
           <SectionReveal>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-gold/70 mb-4">
+            <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/70 mb-4">
               Crafted for You
             </p>
           </SectionReveal>
           <SectionReveal delay={0.1}>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-ivory tracking-wide">
+            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-light text-ivory tracking-wide">
               The Services
             </h2>
           </SectionReveal>
@@ -87,7 +87,7 @@ export default function Services() {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/40 to-transparent" />
                   {/* Price badge */}
                   <div className="absolute top-4 right-4 px-3 py-1 bg-[#080909]/80 backdrop-blur-sm border border-gold/20">
-                    <span className="text-[11px] font-medium tracking-wider text-gold">
+                    <span className="text-[12px] sm:text-[13px] font-semibold tracking-wider text-gold">
                       {service.price}
                     </span>
                   </div>
@@ -97,15 +97,15 @@ export default function Services() {
                 <div className="p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <service.icon className="w-4 h-4 text-gold/60 group-hover:text-gold transition-colors duration-300" strokeWidth={1.5} />
-                    <h3 className="text-[13px] font-semibold tracking-[0.15em] uppercase text-ivory">
+                    <h3 className="text-[14px] sm:text-[15px] font-semibold tracking-[0.12em] uppercase text-ivory">
                       {service.title}
                     </h3>
                   </div>
-                  <p className="text-xs text-warm-gray/50 leading-relaxed mb-4">
+                  <p className="text-[13px] sm:text-sm text-warm-gray/50 leading-relaxed mb-4">
                     {service.description}
                   </p>
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-gold/40 group-hover:text-gold transition-colors duration-300 tracking-wider">
+                    <span className="text-[11px] sm:text-xs text-gold/40 group-hover:text-gold transition-colors duration-300 tracking-wider uppercase">
                       VIEW DETAILS
                     </span>
                     <span className="text-gold/30 group-hover:text-gold group-hover:translate-x-1 transition-all duration-300">

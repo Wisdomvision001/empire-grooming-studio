@@ -22,12 +22,12 @@ export default function Gallery() {
         {/* Header */}
         <div className="text-center mb-16">
           <SectionReveal>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-gold/70 mb-4">
+            <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/70 mb-4">
               The Empire Experience
             </p>
           </SectionReveal>
           <SectionReveal delay={0.1}>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-ivory tracking-wide">
+            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-light text-ivory tracking-wide">
               Gallery
             </h2>
           </SectionReveal>
@@ -53,7 +53,7 @@ export default function Gallery() {
                 />
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-[#080909]/0 group-hover:bg-[#080909]/60 transition-all duration-500 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
-                  <span className="text-[11px] tracking-[0.2em] uppercase text-gold mb-2">
+                  <span className="text-[12px] sm:text-[13px] tracking-[0.2em] uppercase text-gold mb-2">
                     {item.category}
                   </span>
                   <ArrowUpRight className="w-5 h-5 text-gold/60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />

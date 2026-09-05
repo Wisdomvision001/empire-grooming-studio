@@ -143,6 +143,17 @@
   }
 }
 
+/* Empire typography scale */
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    font-weight: 300;
+  }
+  p, span, a, li, label, input, textarea, select, button {
+    font-family: var(--font-sans);
+  }
+}
+
 /* Empire custom utilities */
 @layer utilities {
   .font-display {

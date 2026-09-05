@@ -31,12 +31,12 @@ export default function Barbers() {
         {/* Header */}
         <div className="text-center mb-16">
           <SectionReveal>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-gold/70 mb-4">
+            <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/70 mb-4">
               Meet the Artists
             </p>
           </SectionReveal>
           <SectionReveal delay={0.1}>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-ivory tracking-wide">
+            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-light text-ivory tracking-wide">
               The Barbers
             </h2>
           </SectionReveal>
@@ -66,10 +66,10 @@ export default function Barbers() {
 
                 {/* Info */}
                 <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="font-display text-xl text-ivory tracking-wide mb-1">
+                  <h3 className="font-display text-2xl sm:text-3xl text-ivory tracking-wide mb-1">
                     {barber.name}
                   </h3>
-                  <p className="text-[11px] tracking-[0.15em] uppercase text-gold/60 mb-3">
+                  <p className="text-[12px] sm:text-[13px] tracking-[0.12em] uppercase text-gold/60 mb-3">
                     {barber.role}
                   </p>
                   {barber.instagram && (
@@ -94,7 +94,7 @@ export default function Barbers() {
         </StaggerContainer>
 
         <SectionReveal delay={0.3}>
-          <p className="text-center text-[11px] text-warm-gray/30 mt-10 tracking-wider">
+          <p className="text-center text-[12px] sm:text-[13px] text-warm-gray/30 mt-10 tracking-wider">
             Staff information — coming soon with real team details
           </p>
         </SectionReveal>

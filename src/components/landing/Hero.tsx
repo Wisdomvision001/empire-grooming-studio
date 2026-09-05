@@ -70,7 +70,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-[11px] sm:text-xs tracking-[0.35em] uppercase text-gold/80 mb-6"
+          className="text-xs sm:text-sm tracking-[0.35em] uppercase text-gold/80 mb-6"
         >
           Welcome to the Empire
         </motion.p>
@@ -80,7 +80,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-          className="font-display font-light text-[clamp(4rem,12vw,11rem)] leading-[0.85] tracking-[0.04em] text-ivory"
+          className="font-display font-light text-[clamp(5rem,14vw,13rem)] leading-[0.85] tracking-[0.04em] text-ivory"
         >
           EMPIRE
         </motion.h1>
@@ -90,7 +90,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1.1 }}
-          className="font-display text-lg sm:text-xl md:text-2xl tracking-[0.3em] uppercase text-warm-gray mt-3"
+          className="font-display text-2xl sm:text-3xl md:text-4xl tracking-[0.25em] uppercase text-warm-gray mt-3"
         >
           Barber Studio
         </motion.p>
@@ -100,7 +100,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 1.4 }}
-          className="text-sm text-warm-gray/60 mt-6 tracking-wider italic font-display"
+          className="text-base sm:text-lg text-warm-gray/60 mt-6 tracking-wider italic font-display"
         >
           Where Kings Get Their Crown
         </motion.p>
@@ -114,7 +114,7 @@ export default function Hero() {
         >
           <Link
             to="/book"
-            className="group px-8 py-3.5 bg-gold text-[#080909] text-[13px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300 flex items-center gap-3"
+            className="group px-8 py-3.5 bg-gold text-[#080909] text-[14px] sm:text-[15px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300 flex items-center gap-3"
           >
             Book Your Chair
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
@@ -123,7 +123,7 @@ export default function Hero() {
           </Link>
           <button
             onClick={() => handleScroll("#services")}
-            className="px-8 py-3.5 border border-white/15 text-ivory text-[13px] font-medium tracking-[0.12em] uppercase hover:border-gold/40 hover:text-gold transition-all duration-300"
+            className="px-8 py-3.5 border border-white/15 text-ivory text-[14px] sm:text-[15px] font-medium tracking-[0.12em] uppercase hover:border-gold/40 hover:text-gold transition-all duration-300"
           >
             Explore Services
           </button>

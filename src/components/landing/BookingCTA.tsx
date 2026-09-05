@@ -20,13 +20,13 @@ export default function BookingCTA() {
 
       <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">
         <SectionReveal>
-          <p className="text-[11px] tracking-[0.3em] uppercase text-gold/70 mb-4">
+          <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-gold/70 mb-4">
             Your Next Look Starts Here
           </p>
         </SectionReveal>
 
         <SectionReveal delay={0.1}>
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-7xl font-light text-ivory tracking-wide leading-tight">
+          <h2 className="font-display text-5xl sm:text-6xl lg:text-8xl font-light text-ivory tracking-wide leading-tight">
             Ready to Enter
             <br />
             <span className="text-gold">the Empire?</span>
@@ -40,7 +40,7 @@ export default function BookingCTA() {
         <SectionReveal delay={0.3}>
           <Link
             to="/book"
-            className="group inline-flex items-center gap-3 px-10 py-4 bg-gold text-[#080909] text-[14px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300"
+            className="group inline-flex items-center gap-3 px-10 py-4 bg-gold text-[#080909] text-[14px] sm:text-[15px] font-semibold tracking-[0.12em] uppercase hover:bg-gold-light transition-all duration-300"
           >
             Book Appointment
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">

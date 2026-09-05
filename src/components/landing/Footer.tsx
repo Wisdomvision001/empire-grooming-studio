@@ -26,16 +26,16 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-2 mb-5">
               <Crown className="w-5 h-5 text-gold" strokeWidth={1.5} />
-              <span className="font-display text-xl font-semibold tracking-[0.15em] text-ivory">
+              <span className="font-display text-2xl font-semibold tracking-[0.15em] text-ivory">
                 EMPIRE
               </span>
             </div>
-            <p className="text-xs text-warm-gray/50 leading-relaxed mb-6">
+            <p className="text-[13px] sm:text-sm text-warm-gray/50 leading-relaxed mb-6">
               Premium men's grooming in the heart of Yonkers, New York. Where precision meets luxury.
             </p>
             <Link
               to="/book"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[11px] font-medium tracking-[0.12em] uppercase hover:bg-gold/20 transition-all duration-300"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold/10 border border-gold/30 text-gold text-[12px] sm:text-[13px] font-medium tracking-[0.12em] uppercase hover:bg-gold/20 transition-all duration-300"
             >
               Book Now
             </Link>
@@ -43,7 +43,7 @@ export default function Footer() {
 
           {/* Navigation */}
           <div>
-            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-ivory mb-5">
+            <h4 className="text-[12px] sm:text-[13px] font-semibold tracking-[0.2em] uppercase text-ivory mb-5">
               Navigation
             </h4>
             <ul className="space-y-3">
@@ -56,14 +56,14 @@ export default function Footer() {
                         e.preventDefault();
                         handleNavClick(link.href);
                       }}
-                      className="text-sm text-warm-gray/50 hover:text-gold transition-colors duration-300"
+                      className="text-[14px] sm:text-[15px] text-warm-gray/50 hover:text-gold transition-colors duration-300"
                     >
                       {link.label}
                     </a>
                   ) : (
                     <Link
                       to={link.href}
-                      className="text-sm text-warm-gray/50 hover:text-gold transition-colors duration-300"
+                      className="text-[14px] sm:text-[15px] text-warm-gray/50 hover:text-gold transition-colors duration-300"
                     >
                       {link.label}
                     </Link>
@@ -73,7 +73,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/staff-login"
-                  className="text-sm text-warm-gray/30 hover:text-gold/60 transition-colors duration-300 text-[11px]"
+                  className="text-[12px] sm:text-[13px] text-warm-gray/30 hover:text-gold/60 transition-colors duration-300"
                 >
                   Staff Portal
                 </Link>
@@ -83,13 +83,13 @@ export default function Footer() {
 
           {/* Location */}
           <div>
-            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-ivory mb-5">
+            <h4 className="text-[12px] sm:text-[13px] font-semibold tracking-[0.2em] uppercase text-ivory mb-5">
               Location
             </h4>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gold/40 mt-0.5 shrink-0" strokeWidth={1.5} />
-                <p className="text-sm text-warm-gray/50">
+                <p className="text-[14px] sm:text-[15px] text-warm-gray/50">
                   851 Yonkers Ave, Suite C<br />
                   Yonkers, NY 10704
                 </p>
@@ -98,7 +98,7 @@ export default function Footer() {
                 <Phone className="w-4 h-4 text-gold/40 shrink-0" strokeWidth={1.5} />
                 <a
                   href="tel:+19144570483"
-                  className="text-sm text-warm-gray/50 hover:text-gold transition-colors"
+                  className="text-[14px] sm:text-[15px] text-warm-gray/50 hover:text-gold transition-colors"
                 >
                   (914) 457-0483
                 </a>
@@ -108,7 +108,7 @@ export default function Footer() {
 
           {/* Social */}
           <div>
-            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-ivory mb-5">
+            <h4 className="text-[12px] sm:text-[13px] font-semibold tracking-[0.2em] uppercase text-ivory mb-5">
               Connect
             </h4>
             <div className="flex gap-3">
@@ -131,7 +131,7 @@ export default function Footer() {
                 <MapPin className="w-4 h-4" />
               </a>
             </div>
-            <p className="text-[11px] text-warm-gray/30 mt-5">
+            <p className="text-[12px] sm:text-[13px] text-warm-gray/30 mt-5">
               Yonkers, New York
             </p>
           </div>
@@ -139,10 +139,10 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-[11px] text-warm-gray/30 tracking-wider">
+          <p className="text-[12px] sm:text-[13px] text-warm-gray/30 tracking-wider">
             © {new Date().getFullYear()} Empire Barber Studio. All rights reserved.
           </p>
-          <p className="text-[10px] text-warm-gray/20 tracking-wider">
+          <p className="text-[11px] sm:text-[12px] text-warm-gray/20 tracking-wider">
             851 Yonkers Ave, Suite C · Yonkers, NY 10704
           </p>
         </div>
